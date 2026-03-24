@@ -388,6 +388,7 @@ impl WorkspaceCache {
     }
 }
 
+pub mod acpx;
 pub mod aider;
 pub mod amp;
 pub mod chatgpt;

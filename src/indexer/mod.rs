@@ -14,11 +14,11 @@ use notify::{RecursiveMode, Watcher, recommended_watcher};
 
 use crate::connectors::NormalizedConversation;
 use crate::connectors::{
-    Connector, ScanRoot, aider::AiderConnector, amp::AmpConnector, chatgpt::ChatGptConnector,
-    claude_code::ClaudeCodeConnector, clawdbot::ClawdbotConnector, cline::ClineConnector,
-    codex::CodexConnector, cursor::CursorConnector, factory::FactoryConnector,
-    gemini::GeminiConnector, openclaw::OpenClawConnector, opencode::OpenCodeConnector,
-    pi_agent::PiAgentConnector, vibe::VibeConnector,
+    Connector, ScanRoot, acpx::AcpxConnector, aider::AiderConnector, amp::AmpConnector,
+    chatgpt::ChatGptConnector, claude_code::ClaudeCodeConnector, clawdbot::ClawdbotConnector,
+    cline::ClineConnector, codex::CodexConnector, cursor::CursorConnector,
+    factory::FactoryConnector, gemini::GeminiConnector, openclaw::OpenClawConnector,
+    opencode::OpenCodeConnector, pi_agent::PiAgentConnector, vibe::VibeConnector,
 };
 use crate::search::tantivy::{TantivyIndex, index_dir, schema_hash_matches};
 use crate::search::vector_index::{ROLE_ASSISTANT, ROLE_SYSTEM, ROLE_TOOL, ROLE_USER};
@@ -1223,6 +1223,7 @@ fn ingest_batch(
 #[allow(clippy::type_complexity)]
 pub fn get_connector_factories() -> Vec<(&'static str, fn() -> Box<dyn Connector + Send>)> {
     vec![
+        ("acpx", || Box::new(AcpxConnector::new())),
         ("codex", || Box::new(CodexConnector::new())),
         ("cline", || Box::new(ClineConnector::new())),
         ("gemini", || Box::new(GeminiConnector::new())),
@@ -1276,6 +1277,7 @@ fn build_watch_roots(remote_roots: Vec<ScanRoot>) -> Vec<(ConnectorKind, ScanRoo
 impl ConnectorKind {
     fn from_slug(slug: &str) -> Option<Self> {
         match slug {
+            "acpx" => Some(Self::Acpx),
             "codex" => Some(Self::Codex),
             "cline" => Some(Self::Cline),
             "gemini" => Some(Self::Gemini),
@@ -1298,6 +1300,7 @@ impl ConnectorKind {
     /// Centralizes connector instantiation to avoid duplicate match arms.
     fn create_connector(&self) -> Box<dyn Connector + Send> {
         match self {
+            Self::Acpx => Box::new(AcpxConnector::new()),
             Self::Codex => Box::new(CodexConnector::new()),
             Self::Cline => Box::new(ClineConnector::new()),
             Self::Gemini => Box::new(GeminiConnector::new()),
@@ -1589,6 +1592,8 @@ fn reindex_paths(
 
 #[derive(serde::Serialize, serde::Deserialize, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 enum ConnectorKind {
+    #[serde(rename = "ax", alias = "Acpx")]
+    Acpx,
     #[serde(rename = "cx", alias = "Codex")]
     Codex,
     #[serde(rename = "cl", alias = "Cline")]
